@@ -1,0 +1,73 @@
+# ========================================================
+# Açık Raf .gitignore — Production & GitHub Hazırlığı
+# ========================================================
+
+# Bağımlılıklar (Dependencies)
+/node_modules
+/.pnp
+.pnp.*
+.yarn/*
+!.yarn/patches
+!.yarn/plugins
+!.yarn/releases
+!.yarn/versions
+
+# Next.js Derleme & Çıktılar (Build outputs)
+/.next/
+/out/
+/build
+/dist
+.turbo
+
+# Ortam Değişkenleri & Gizli Anahtarlar (Secrets & Env)
+.env
+.env*.local
+.env.local
+.env.development.local
+.env.test.local
+.env.production.local
+# .env.example şablonunu Git'te tut
+!.env.example
+
+# Kullanıcı Verileri, Yüklemeler ve PDF Belgeleri (Uploads & PDFs)
+public/uploads/*
+!public/uploads/.gitkeep
+
+# Güvenlik ve Aşama Yedekleri (Backups)
+_backup*
+_backup_security_p0/
+_backup_stage2/
+*.bak
+*.backup
+
+# Günlük Dosyaları & Hata Kayıtları (Logs & Debug)
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+.pnpm-debug.log*
+*.log
+logs/
+
+# Test & Kapsama (Testing & Coverage)
+/coverage
+.nyc_output
+test-results/
+
+# Veritabanı yedekleri
+*.sql
+*.dump
+
+# İşletim Sistemi ve IDE Dosyaları (OS & Editors)
+.DS_Store
+Thumbs.db
+desktop.ini
+*.pem
+*.key
+*.swp
+*.swo
+.vscode/
+.idea/
+
+# TypeScript & Derleyici
+*.tsbuildinfo
+next-env.d.ts

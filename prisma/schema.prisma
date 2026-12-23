@@ -1,0 +1,206 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Institution {
+  id          String       @id @default(cuid())
+  name        String       @unique
+  slug        String       @unique
+  researchers Researcher[]
+  createdAt   DateTime     @default(now())
+  updatedAt   DateTime     @updatedAt
+
+  @@index([slug])
+}
+
+model Researcher {
+  id            String       @id @default(cuid())
+  name          String
+  slug          String       @unique
+  title         String?
+  email         String?      @unique
+  phone         String?
+  orcid         String?      @unique
+  googleScholar String?
+  linkedIn      String?
+  researchGate  String?
+  website       String?
+  biography       String?
+  expertise       String?      
+  researchAreas   String?      // Araştırma alanları (virgülle ayrılmış tags)
+  academicHistory String?      // Akademik geçmiş
+  photo           String?
+  faculty         String?
+  department      String?
+  
+  institutionId String?
+  institution   Institution? @relation(fields: [institutionId], references: [id])
+  
+  documents     Document[]   @relation("DocumentResearchers")
+
+  createdAt     DateTime     @default(now())
+  updatedAt     DateTime     @updatedAt
+
+  @@index([slug])
+  @@index([name])
+}
+
+model Publisher {
+  id          String     @id @default(cuid())
+  name        String     @unique
+  slug        String     @unique
+  documents   Document[]
+  createdAt   DateTime   @default(now())
+  updatedAt   DateTime   @updatedAt
+
+  @@index([slug])
+}
+
+model Keyword {
+  id          String     @id @default(cuid())
+  name        String     @unique
+  slug        String     @unique
+  documents   Document[] @relation("DocumentKeywords")
+  createdAt   DateTime   @default(now())
+
+  @@index([slug])
+}
+
+model Journal {
+  id          String     @id @default(cuid())
+  name        String     @unique
+  slug        String     @unique
+  issn        String?
+  documents   Document[]
+  createdAt   DateTime   @default(now())
+  updatedAt   DateTime   @updatedAt
+
+  @@index([slug])
+}
+
+model Collection {
+  id          String     @id @default(cuid())
+  name        String     @unique
+  slug        String     @unique
+  description String?
+  documents   Document[] @relation("DocumentCollections")
+  createdAt   DateTime   @default(now())
+  updatedAt   DateTime   @updatedAt
+
+  @@index([slug])
+}
+
+model Category {
+  id             String     @id @default(cuid())
+  name           String     @unique
+  slug           String     @unique
+  parentId       String?
+  parent         Category?  @relation("SubCategories", fields: [parentId], references: [id], onDelete: Cascade)
+  subCategories  Category[] @relation("SubCategories")
+  documents      Document[]
+  createdAt      DateTime   @default(now())
+  updatedAt      DateTime   @updatedAt
+
+  @@index([slug])
+  @@index([parentId])
+}
+
+model Document {
+  id              String   @id @default(cuid())
+  title           String
+  slug            String   @unique
+  subtitle        String?
+  abstract        String?
+  language        String   @default("tr")
+  type            String   
+  
+  publishDate     DateTime @default(now())
+  doi             String?  @unique
+  isbn            String?
+  issn            String?
+  volume          String?
+  issue           String?
+  pageRange       String?
+  licenseType     String   @default("Tüm Hakları Saklıdır")
+
+  pdfUrl          String
+  coverUrl        String?
+  pages           Int      @default(0)
+  fileSize        String   @default("Bilinmiyor")
+
+  views           Int      @default(0)
+  downloads       Int      @default(0)
+  favorites       Int      @default(0)
+  likes           Int      @default(0)
+  citationCount   Int      @default(0)
+  referencesCount Int      @default(0)
+
+  categoryId      String?
+  category        Category? @relation(fields: [categoryId], references: [id])
+  
+  publisherId     String?
+  publisher       Publisher? @relation(fields: [publisherId], references: [id])
+
+  journalId       String?
+  journal         Journal? @relation(fields: [journalId], references: [id])
+
+  researchers     Researcher[] @relation("DocumentResearchers")
+  keywords        Keyword[]    @relation("DocumentKeywords")
+  collections     Collection[] @relation("DocumentCollections")
+
+  coverGradient   String   @default("linear-gradient(135deg, #667eea 0%, #764ba2 100%)")
+  coverEmoji      String   @default("📚")
+
+  uploadedAt      DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  userId          String?
+  user            User?    @relation("UserDocuments", fields: [userId], references: [id])
+  documentLikes   DocumentLike[]
+
+  @@index([slug])
+  @@index([title])
+  @@index([publishDate])
+  @@index([categoryId])
+  @@index([publisherId])
+  @@index([journalId])
+  @@index([userId])
+}
+
+model DocumentLike {
+  id         String   @id @default(cuid())
+  documentId String
+  document   Document @relation(fields: [documentId], references: [id], onDelete: Cascade)
+  userId     String
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt  DateTime @default(now())
+
+  @@unique([documentId, userId])
+  @@index([documentId])
+  @@index([userId])
+}
+
+model AdminUser {
+  id        String   @id @default(cuid())
+  username  String   @unique
+  email     String   @unique
+  password  String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model User {
+  id            String         @id @default(cuid())
+  username      String         @unique
+  email         String         @unique
+  password      String
+  createdAt     DateTime       @default(now())
+  updatedAt     DateTime       @updatedAt
+  documents     Document[]     @relation("UserDocuments")
+  documentLikes DocumentLike[]
+}
